@@ -19,6 +19,7 @@ export interface FormResponse {
   hecs: number;
   location: "city" | "regional";
   propertyType: "existing" | "new-property" | "vacant-land";
+  twenty_sixth_parallel_of_south_latitude?: "south" | "north";
   minPrice?: number;
 }
 

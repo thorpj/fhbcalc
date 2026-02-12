@@ -36,7 +36,7 @@ const defaultQuestions: Question[] = [
     options: [
       ...Object.values(State)
         .sort()
-        .filter((state) => state === "NSW" || state === "VIC" || state === "QLD")
+        .filter((state) => state === "NSW" || state === "VIC" || state === "QLD" || state === "WA")
         .map((state) => ({ description: state, value: state })),
       { description: "More coming soon" as any, value: "", disabled: true },
     ],
@@ -235,12 +235,38 @@ const schema: Record<State, { questions: Question[]; schemes: Scheme[] }> = {
         type: "radio",
         name: "location",
         options: [
-          { description: "Perth", value: "city" },
-          { description: "Rest of State", value: "regional" },
+          { description: "Perth Metro or Peel Region", value: "city" },
+          { description: "Rest of state", value: "regional" },
+        ],
+      },
+      {
+        label: "Are you buying north or south of the 26th parallel of South latitude?",
+        type: "radio",
+        name: "twenty_sixth_parallel_of_south_latitude",
+        options: [
+          { description: "South (includes all Perth Metro areas)", value: "south" },
+          { description: "North", value: "north" },
         ],
       },
     ],
-    schemes: [],
+    schemes: [
+      {
+        name: "First Home Owner Rate",
+        short: "FHOR",
+        link: "https://www.wa.gov.au/government/publications/duties-fact-sheet-first-home-owner-rate",
+        helpDoc: "transferDuty.md",
+        affects: "transferDuty",
+        getEligibility: qualifiesForDutyConcession,
+      },
+      {
+        name: "First Home Owner's Grant",
+        short: "FHOG",
+        link: "https://www.wa.gov.au/government/publications/about-the-first-home-owner-grant",
+        helpDoc: "fhog.md",
+        affects: "cashOnHand",
+        getEligibility: qualifiesForFHOG,
+      },
+    ],
   },
   SA: {
     questions: [],

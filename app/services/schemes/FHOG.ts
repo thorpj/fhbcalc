@@ -35,9 +35,27 @@ const FHOGconfig: Record<State, any> = {
   [State.WA]: undefined,
 };
 
+const TwentySixthParallelConfig: Record<State, any> = {
+  [State.NSW]: undefined,
+  [State.VIC]: undefined,
+  [State.ACT]: undefined,
+  [State.NT]: undefined,
+  [State.QLD]: undefined,
+  [State.SA]: undefined,
+  // https://www.wa.gov.au/government/publications/about-the-first-home-owner-grant
+  [State.WA]: {
+    south: {
+      max: 750_000,
+    },
+    north: {
+      max: 1_000_000,
+    },
+  },
+}
+
 export function qualifiesForFHOG(
   purchasePrice: number,
-  { propertyType, state, purpose }: FormResponse
+  { propertyType, state, purpose, twenty_sixth_parallel_of_south_latitude }: FormResponse
 ): EligibilityResult {
   const result: EligibilityResult = {
     scheme: "FHOG",
@@ -59,11 +77,20 @@ export function qualifiesForFHOG(
     };
   }
 
-  if (purchasePrice > FHOGconfig[state][propertyType].max) {
+  if (FHOGconfig[state] && purchasePrice > FHOGconfig[state][propertyType].max) {
     return {
       ...result,
       reason: `Property value must not exceed $${FHOGconfig[state][propertyType].max.toLocaleString()}.`,
     };
+  }
+
+  if (twenty_sixth_parallel_of_south_latitude && TwentySixthParallelConfig[state]) {
+    if (purchasePrice > TwentySixthParallelConfig[state][twenty_sixth_parallel_of_south_latitude].max) {
+      return {
+        ...result,
+        reason: `Property value must not exceed $${TwentySixthParallelConfig[state][twenty_sixth_parallel_of_south_latitude].max.toLocaleString()}.`,
+      };
+    }
   }
 
   return { eligible: true, scheme: "FHOG" };

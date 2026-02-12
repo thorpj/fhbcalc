@@ -1,5 +1,5 @@
 import type { EligibilityResult } from "../calculators/loan";
-import type { FormResponse, State } from "../defaults";
+import { FormResponse, State } from "../defaults";
 
 export const dutyConcessionConfig: Record<State, any> = {
   NSW: {
@@ -52,12 +52,50 @@ export const dutyConcessionConfig: Record<State, any> = {
   ACT: {},
   NT: {},
   SA: {},
-  WA: {},
+  WA: {
+    // In WA this is called First Home Owner Rate (FHOR)
+    "new-property": {
+      "city": {
+        max: 700_000,
+        concessional: 500_000,
+        text: "new or off-the-plan homes",
+      },
+      "regionial": {
+        max: 750_000,
+        concessional: 500_000,
+        text: "new or off-the-plan homes",
+      }
+    },
+    existing: {
+      "city": {
+        max: 700_000,
+        concessional: 500_000,
+        text: "new or off-the-plan homes",
+      },
+      "regionial": {
+        max: 750_000,
+        concessional: 500_000,
+        text: "new or off-the-plan homes",
+      }
+    },
+    "vacant-land": {
+      "city": {
+        max: 400_000,
+        concessional: 350_000,
+        text: "vacant land",
+      },
+      "regional": {
+        max: 400_000,
+        concessional: 350_000,
+        text: "vacant land",
+      }
+    }
+  },
 };
 
 export function qualifiesForDutyConcession(
   purchasePrice: number,
-  { propertyType, state }: FormResponse
+  { propertyType, state, location }: FormResponse
 ): EligibilityResult {
   const result: EligibilityResult = {
     scheme: "FHBAS",
@@ -72,13 +110,28 @@ export function qualifiesForDutyConcession(
     };
   }
 
+  if (state == State.WA) {
+    const concessionConfig = dutyConcessionConfig[state][propertyType][location];
+    if (purchasePrice >= concessionConfig.max) {
+      return {
+        ...result,
+        eligible: false,
+        reason: `Purchase price can not exceed $${concessionConfig.max.toLocaleString()} for ${concessionConfig.text}`,
+      };
+    }
+
+    if (purchasePrice >= concessionConfig.concessional && purchasePrice < concessionConfig.max) {
+      return { ...result, eligible: true, type: "concessional" }
+    }
+  }
+
   if (purchasePrice >= dutyConcessionConfig[state][propertyType].max) {
     return {
       ...result,
       eligible: false,
       reason: `Purchase price can not exceed $${dutyConcessionConfig[state][propertyType].max.toLocaleString()} for ${
         dutyConcessionConfig[state][propertyType].text
-      }`,
+        }`,
     };
   }
 
